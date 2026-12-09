@@ -1,0 +1,573 @@
+/* Material Inspector — styling. A copy of the VFX Inspector's stylesheet (vfx-* classes renamed mat-*),
+   minus the VFX-only blocks (transport, gizmos, space icon, Debug/Playback widgets), so both inspectors
+   look the same. Colors bind to Unity's built-in --unity-* USS variables so the inspector tracks the
+   user's Editor theme automatically; the only hand-authored color is --mat-star on .mat-root, and the
+   category accent dots are a separate per-name palette set inline from C#. 8px spacing, 2px radius. */
+
+.mat-root {
+    flex-grow: 1;
+    font-size: 12px;
+    background-color: var(--unity-colors-window-background);
+
+    --mat-star: rgb(230, 184, 64);   /* gold favorite/pin star */
+}
+
+.mat-scroll {
+    flex-grow: 1;
+    /* default flex min-height is `auto`, so a very tall body (e.g. Alt+unfold-all on
+       Properties/All) would grow past the window and overlap the fixed top bars instead
+       of scrolling internally. Pin to 0 so the ScrollView stays within available space. */
+    min-height: 0;
+}
+
+
+/* ---- tabs ---- */
+.mat-tabs {
+    flex-direction: row;
+    height: 30px;
+    flex-shrink: 0;
+    background-color: var(--unity-colors-toolbar-background);
+    border-bottom-width: 1px;
+    border-bottom-color: var(--unity-colors-toolbar-border);
+}
+.mat-tabs > .unity-scroll-view__content-container {
+    flex-direction: row;
+}
+
+.mat-tab {
+    flex-direction: row;
+    flex-shrink: 0; /* keep natural width and overflow into scroll, don't compress */
+    align-items: center;
+    padding: 0 14px;
+    font-size: 13px;
+    background-color: transparent;
+    border-width: 0;
+    border-bottom-width: 2px;
+    border-bottom-color: transparent;
+    color: var(--unity-colors-label-text);
+    border-radius: 0;
+}
+
+.mat-tab:hover {
+    background-color: var(--unity-colors-toolbar_button-background-hover);
+}
+
+.mat-tab--active {
+    color: var(--unity-colors-default-text);
+    border-bottom-color: var(--unity-colors-highlight-background-hover);
+    -unity-font-style: bold;
+}
+
+.mat-tabcount {
+    margin-left: 4px;
+    font-size: 11px;
+    color: var(--unity-colors-label-text);
+    opacity: 0.7;
+    -unity-font-style: normal;
+}
+
+/* ---- sub bar: search + filter chips ---- */
+.mat-subbar {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0; /* fixed top bar — never compress when the body is tall */
+    flex-wrap: wrap; /* pills sit right normally, but drop below when very narrow */
+    padding: 6px 8px;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--unity-colors-default-border);
+}
+
+.mat-search {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 96px; /* ~20% narrower so the pills fit to its right in small windows */
+    height: 24px;
+    margin-right: 7px;
+    font-size: 12px;
+}
+.mat-search > .unity-text-field__input {
+    border-radius: 14px;
+}
+/* enlarge the magnifier glyph inside the search field */
+.mat-search .unity-search-field-base__search-button {
+    width: 18px;
+    height: 18px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.mat-filterchips {
+    flex-direction: row;
+    flex-shrink: 0; /* pills keep their size and stay to the right */
+}
+
+.mat-fchip {
+    flex-direction: row;
+    align-items: center;
+    height: 24px;
+    margin-left: 4px;
+    padding: 0 10px;
+    border-radius: 12px;
+    border-width: 1px;
+    border-color: var(--unity-colors-button-border);
+    background-color: var(--unity-colors-button-background);
+    color: var(--unity-colors-label-text);
+    font-size: 12px;
+}
+
+.mat-fchip--active {
+    background-color: var(--unity-colors-highlight-background);
+    color: var(--unity-colors-default-text);
+    border-color: var(--unity-colors-highlight-background-hover);
+}
+
+.mat-fchip-n {
+    margin-left: 4px;
+    font-size: 11px;
+    opacity: 0.7;
+}
+
+/* ---- horizontal category rail ---- */
+.mat-rail-host {
+    flex-shrink: 0; /* fixed top bar — never compress when the body is tall */
+}
+.mat-hrail {
+    flex-direction: row;
+    padding: 6px 8px;
+    margin-bottom: 6px; /* gap so the dark rail doesn't merge with the pinned tray below */
+    background-color: var(--unity-colors-default-background); /* recessed/darker band */
+}
+.mat-hrail > .unity-scroll-view__content-container {
+    flex-direction: row;
+}
+
+.mat-hrail-btn {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    height: 24px;
+    margin-right: 4px;
+    padding: 0 10px;
+    border-radius: 2px;
+    border-width: 1px;
+    /* no chip frame by default — only the dot + label show */
+    border-color: transparent;
+    background-color: transparent;
+    color: var(--unity-colors-label-text);
+    font-size: 12px;
+}
+
+/* the chip (fill + border) appears on the button under the cursor */
+.mat-hrail-btn:hover {
+    background-color: var(--unity-colors-button-background);
+    border-color: var(--unity-colors-button-border);
+}
+
+/* active category: highlighted in blue, always */
+.mat-hrail-btn--active {
+    background-color: var(--unity-colors-highlight-background);
+    border-color: var(--unity-colors-highlight-background);
+    color: var(--unity-colors-default-text);
+}
+
+.mat-rail-dot, .mat-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 4px;
+    margin-right: 6px;
+    flex-shrink: 0;
+    align-self: center; /* vertically center the dot within its row */
+}
+
+/* ---- pinned group (a category-styled collapsible of favorited rows) ---- */
+.mat-group-star {
+    width: 13px;
+    margin-right: 4px;
+    font-size: 11px;
+    -unity-text-align: middle-center;
+    color: var(--mat-star); /* gold star, in the category-dot slot */
+    flex-shrink: 0;
+}
+
+/* ★ pin on a section header (e.g. Send Event): dim until pinned/hovered, gold when pinned. */
+.mat-group-pin {
+    flex-shrink: 0;
+    opacity: 0.4;
+}
+.mat-group-header:hover .mat-group-pin {
+    opacity: 0.8;
+}
+.mat-group-pin--on {
+    opacity: 1;
+    color: var(--mat-star);
+}
+
+/* ---- category groups (custom collapsible) ---- */
+.mat-group {
+    margin: 6px 8px 0 8px; /* space above each category so they stand apart */
+}
+
+.mat-group-header {
+    flex-direction: row;
+    align-items: center;
+    height: 22px;
+    padding: 0 4px;
+    border-radius: 2px;
+    background-color: var(--unity-colors-inspector_titlebar-background);
+}
+.mat-group-header:hover {
+    background-color: var(--unity-colors-inspector_titlebar-background-hover);
+}
+.mat-group-twirl {
+    width: 14px;
+    font-size: 16px;
+    -unity-text-align: middle-center;
+    color: var(--unity-colors-default-text);
+    margin-right: 2px;
+}
+.mat-group-title {
+    -unity-font-style: normal;
+    font-size: 12px;
+    flex-grow: 1; /* push the count to the far right */
+    color: var(--unity-colors-default-text);
+}
+.mat-group-content {
+    padding-left: 14px; /* indent properties under their category */
+}
+
+.mat-group-dot-host {
+    flex-direction: row;
+    align-items: center;
+}
+
+.mat-group-count {
+    margin-left: 6px;
+    opacity: 0.65;
+    font-size: 11px;
+    align-self: center;
+}
+
+/* master enable toggle hoisted into a gated category's header */
+.mat-group-enable {
+    align-self: center;
+    margin: 0 2px 0 0;
+}
+
+/* dim the header of a gated-off category so the disabled state reads even when collapsed
+   (the body rows are greyed by SetEnabled(false)'s native disabled tint) */
+.mat-group--gated .mat-group-title {
+    opacity: 0.5;
+}
+.mat-group--gated .mat-dot {
+    opacity: 0.4;
+}
+
+/* keep the foldout header row (arrow + dot + label + count) vertically centered */
+.mat-group > .unity-foldout__toggle > .unity-toggle__input {
+    align-items: center;
+}
+
+/* ---- property row ---- */
+.mat-row {
+    flex-direction: row;
+    align-items: center;
+    min-height: 22px;
+    padding: 1px 2px;
+}
+.mat-row:hover {
+    background-color: var(--unity-colors-highlight-background-inactive);
+}
+
+/* gutter between the label and the first component holding the constrain lock
+   (kept on every row so the control column stays aligned with/without the lock) */
+.mat-row-lock {
+    width: 16px;
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    margin-right: 2px;
+}
+.mat-lock {
+    width: 16px;
+    height: 16px;
+    display: none; /* unconstrained: only shown on row hover */
+    opacity: 0.6;
+}
+.mat-row:hover .mat-lock { display: flex; }
+.mat-lock:hover { opacity: 1; }
+.mat-lock--on { display: flex; opacity: 1; } /* active: always shown */
+
+/* fixed-width label column; the label + space icon hug its left edge */
+.mat-label-col {
+    width: 108px;
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: center;
+    overflow: hidden;
+}
+.mat-label-col .mat-plabel {
+    width: auto;
+    flex-shrink: 1;
+}
+
+.mat-plabel {
+    width: 108px;
+    flex-shrink: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--unity-colors-label-text);
+}
+
+.mat-row--modified .mat-plabel {
+    -unity-font-style: bold;
+    color: var(--unity-colors-default-text);
+}
+
+/* compound (struct) parent, e.g. an AABox grouping its center/size */
+.mat-struct-click {
+    flex-direction: row;
+    align-items: center;
+    flex-grow: 1;
+}
+/* twirl in the left indent — out of flow (no label shift), shown on hover only */
+.mat-struct-twirl {
+    position: absolute;
+    left: -16px;
+    top: 0;
+    bottom: 0;
+    width: 14px;
+    font-size: 16px;
+    -unity-text-align: middle-center;
+    color: var(--unity-colors-label-text);
+    opacity: 0;
+}
+.mat-struct-row:hover .mat-struct-twirl {
+    opacity: 1;
+}
+.mat-struct-label {
+    width: auto;
+    /* not bold by default; bolds via .mat-row--modified when a child differs from default */
+}
+/* the struct header + its components form one connected card (header = top,
+   content = body), echoing the pinned-card look but lighter than the recessed bg */
+.mat-struct-row {
+    background-color: var(--unity-colors-alternated_rows-background, var(--unity-colors-button-background));
+    border-top-left-radius: 3px;
+    border-top-right-radius: 3px;
+    margin: 6px 4px 0 0; /* gap above the group; left edge aligned with sibling labels */
+}
+.mat-struct-row:hover {
+    background-color: var(--unity-colors-alternated_rows-background, var(--unity-colors-button-background)); /* keep the card tone (no row wash) */
+}
+.mat-struct-content {
+    background-color: var(--unity-colors-window-background); /* slightly darker than the header */
+    border-color: var(--unity-colors-alternated_rows-background, var(--unity-colors-button-background)); /* match the header fill */
+    border-left-width: 1px;
+    border-right-width: 1px;
+    border-bottom-width: 1px; /* sides + bottom (open top — no border on the header) */
+    border-bottom-left-radius: 3px;
+    border-bottom-right-radius: 3px;
+    margin: 0 4px 6px 0; /* connects to the header above (no top gap) */
+    padding: 3px 6px 3px 10px; /* left padding indents the components */
+}
+/* nested component labels slightly dimmer than the parent label (visual hierarchy) */
+.mat-struct-content .mat-plabel {
+    opacity: 0.8;
+}
+
+/* inline scalar-struct components (Flipbook X/Y …), laid out like a Vector field */
+.mat-vec-comp {
+    flex-grow: 1;
+    flex-direction: row;
+    align-items: center;
+    min-width: 0;
+    margin-right: 4px;
+}
+.mat-vec-comp-label {
+    margin-right: 3px;
+    opacity: 0.7;
+    flex-shrink: 0;
+}
+.mat-vec-comp .unity-base-field {
+    flex-grow: 1;
+    min-width: 0;
+    margin: 0;
+}
+.mat-vec-comp .unity-base-field__label {
+    display: none; /* the mini label replaces the field's own (empty) label */
+}
+
+/* numeric labels are drag-scrub zones — show the native slide cursor */
+.mat-plabel--drag {
+    cursor: slide-arrow;
+}
+
+.mat-pcontrol {
+    flex-grow: 1;
+    flex-direction: row;
+    min-width: 0;       /* allow shrinking so wide controls don't overflow under the tools */
+    margin-right: 4px;  /* gap before the reset/favorite tools */
+}
+.mat-pcontrol > * {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    margin: 0;
+}
+
+.mat-row-tools {
+    flex-direction: row;
+    flex-shrink: 0;
+    width: 38px;
+    justify-content: flex-end;
+}
+
+/* Each tool decides its own visibility independently of the other.
+   Reset toggles with `display` (not opacity) so the --dim opacity used when
+   there's nothing to reset doesn't fight the hide rule. */
+.mat-tool-reset { display: none; opacity: 0.35; } /* dim when there's nothing to reset */
+.mat-row:hover .mat-tool-reset,
+.mat-row--modified .mat-tool-reset { display: flex; }
+.mat-row--modified .mat-tool-reset { opacity: 1; }
+
+.mat-tool-fav { opacity: 0; }
+.mat-row:hover .mat-tool-fav { opacity: 0.5; }   /* greyed on hover until pinned */
+.mat-row--fav .mat-tool-fav { opacity: 1; }       /* full when pinned */
+
+.mat-iconbtn {
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    margin-left: 1px;
+    align-items: center;
+    justify-content: center;
+    background-color: transparent;
+    border-width: 0;
+}
+.mat-iconbtn:hover {
+    background-color: var(--unity-colors-button-background-hover);
+    border-radius: 2px;
+}
+.mat-iconbtn--dim {
+    opacity: 0.35;
+}
+
+/* ---- footer ---- */
+.mat-footer {
+    flex-direction: row;
+    align-items: center;
+    height: 26px;
+    padding: 0 8px;
+    background-color: var(--unity-colors-toolbar-background);
+    border-top-width: 1px;
+    border-top-color: var(--unity-colors-toolbar-border);
+}
+
+.mat-foot-note {
+    flex-grow: 1;
+    color: var(--unity-colors-label-text);
+    font-size: 11px;
+}
+
+.mat-btn {
+    height: 18px;
+    margin-left: 4px;
+    padding: 0 8px;
+    font-size: 11px;
+}
+
+/* ---- empty state ---- */
+.mat-empty {
+    padding: 18px 12px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    color: var(--unity-colors-label-text);
+    opacity: 0.75;
+}
+
+.mat-placeholder {
+    padding: 24px 12px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    color: var(--unity-colors-label-text);
+}
+
+/* ---- "All" tab block headers (Properties / Renderer / Playback) ----
+   Collapsible top-level dividers: must read ABOVE the boxed category headers (12px) below them,
+   so the title is larger, brighter, letter-spaced, and set off by whitespace + a neutral rule. */
+.mat-allsection-head {
+    flex-direction: row;
+    align-items: center;
+    margin: 12px 8px 4px 8px;
+    padding-bottom: 5px;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--unity-colors-default-border);
+}
+.mat-allsection-twirl {
+    width: 14px;
+    font-size: 14px;
+    -unity-text-align: middle-center;
+    color: var(--unity-colors-default-text);
+    margin-right: 2px;
+}
+.mat-allsection-title {
+    -unity-font-style: bold;
+    font-size: 12px;
+    letter-spacing: 1px;
+    flex-grow: 1;
+    color: var(--unity-colors-default-text);
+}
+
+/* ---- Material Inspector additions ---- */
+
+/* a property locked by a material-variant ancestor: greyed, with a lock glyph in the gutter */
+.mat-row--locked .mat-plabel {
+    opacity: 0.5;
+}
+.mat-lock-ancestor {
+    width: 16px;
+    font-size: 10px;
+    -unity-text-align: middle-center;
+    opacity: 0.6;
+}
+
+/* the "Tiling / Offset" sub-row under a texture: slightly indented and dimmer, like a struct child */
+.mat-row--sub .mat-plabel {
+    padding-left: 10px;
+    opacity: 0.8;
+}
+
+/* ---- subcategories ("Toto/mask" in the blackboard) ---- */
+
+/* the category rail drops its bottom gap when a subcategory rail follows: both rows read as one band */
+.mat-hrail--has-sub {
+    margin-bottom: 0;
+    padding-bottom: 2px;
+}
+/* second rail row: indented, smaller buttons, same recessed band */
+.mat-hrail--sub {
+    padding: 2px 8px 6px 24px;
+}
+.mat-hrail--sub .mat-hrail-btn {
+    height: 20px;
+    padding: 0 8px;
+    font-size: 11px;
+}
+
+/* a subcategory group nested in its category's group: lighter header, no dot, tighter spacing */
+.mat-group--sub {
+    margin: 4px 0 2px 0;
+}
+.mat-group--sub > .mat-group-header {
+    height: 20px;
+    background-color: var(--unity-colors-alternated_rows-background, var(--unity-colors-button-background));
+}
+.mat-group--sub > .mat-group-header:hover {
+    background-color: var(--unity-colors-inspector_titlebar-background-hover);
+}
+.mat-group--sub .mat-group-title {
+    font-size: 11px;
+}
+.mat-group--sub > .mat-group-content {
+    padding-left: 10px;
+}

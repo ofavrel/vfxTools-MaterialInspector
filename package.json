@@ -1,0 +1,19 @@
+{
+  "name": "com.vfxtools.materialinspector",
+  "version": "0.2.0",
+  "displayName": "Material Inspector",
+  "description": "A denser, more controllable inspector for Shader Graph materials, with the VFX Inspector's design: All / Surface Options / Surface Inputs / Advanced Options tabs, a horizontal rail of blackboard categories, search, All / Favorites / Modified filters, per-row reset and favorites, constrain-proportions lock and category enable gates. Replaces Unity's material inspector for Shader Graph shaders only; every other material keeps the stock inspector.",
+  "unity": "6000.0",
+  "dependencies": {
+    "com.unity.shadergraph": "17.6.0"
+  },
+  "keywords": [
+    "material",
+    "shader graph",
+    "inspector",
+    "editor"
+  ],
+  "author": {
+    "name": "Orson Favrel"
+  }
+}
